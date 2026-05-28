@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cockpit Ops Convoicar</title>
+<link href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.47.0/tabler-icons.min.css" rel="stylesheet">
+<style>
+:root {
+  --bg: #FAFAF7;
+  --surface: #FFFFFF;
+  --surface-2: #F1EFE8;
+  --border: rgba(0,0,0,0.12);
+  --border-hover: rgba(0,0,0,0.25);
+  --text: #1a1a1a;
+  --text-2: #5F5E5A;
+  --text-3: #888780;
+  --accent: #D85A30;
+  --accent-bg: #FAECE7;
+  --accent-text: #712B13;
+  --accent-label: #993C1D;
+  --info-bg: #E6F1FB;
+  --info-border: #85B7EB;
+  --info-text: #0C447C;
+  --success-bg: #E1F5EE;
+  --success-text: #0F6E56;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1a1a18;
+    --surface: #242422;
+    --surface-2: #2C2C2A;
+    --border: rgba(255,255,255,0.10);
+    --border-hover: rgba(255,255,255,0.20);
+    --text: #F1EFE8;
+    --text-2: #B4B2A9;
+    --text-3: #888780;
+    --accent-bg: #4A1B0C;
+    --accent-text: #F5C4B3;
+    --accent-label: #F0997B;
+    --info-bg: #042C53;
+    --info-border: #185FA5;
+    --info-text: #B5D4F4;
+    --success-bg: #04342C;
+    --success-text: #9FE1CB;
+  }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; }
+.container { max-width: 720px; margin: 0 auto; padding: 20px; min-height: 100vh; }
+.header { display: flex; align-items: center; justify-content: space-between; padding-bottom: 16px; margin-bottom: 16px; border-bottom: 0.5px solid var(--border); }
+.logo { width: 36px; height: 36px; border-radius: 8px; background: var(--accent-bg); display: flex; align-items: center; justify-content: center; }
+.logo i { font-size: 22px; color: var(--accent); }
+.header-title { font-size: 15px; font-weight: 500; color: var(--text); }
+.header-sub { font-size: 11px; color: var(--text-3); font-family: ui-monospace, "SF Mono", Menlo, monospace; }
+.badge { display: flex; align-items: center; gap: 6px; font-size: 11px; padding: 4px 10px; background: var(--success-bg); color: var(--success-text); border-radius: 12px; font-weight: 500; }
+.badge .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.search-wrap { position: relative; margin-bottom: 24px; }
+.search-icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--text-3); font-size: 20px; pointer-events: none; }
+.kbd-hint { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); font-size: 11px; color: var(--text-3); background: var(--surface-2); padding: 3px 8px; border-radius: 4px; font-family: ui-monospace, "SF Mono", Menlo, monospace; }
+input[type="text"] { width: 100%; padding: 14px 90px 14px 44px; font-size: 15px; border: 0.5px solid var(--border); border-radius: 10px; background: var(--surface); color: var(--text); outline: none; font-family: inherit; transition: border-color 0.15s, box-shadow 0.15s; }
+input[type="text"]:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-bg); }
+.section-label { font-size: 11px; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.8px; margin: 16px 0 10px; font-weight: 500; }
+.cat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 6px; margin-bottom: 14px; }
+.cat-btn { display: flex; align-items: center; padding: 10px 12px; background: var(--surface); border: 0.5px solid var(--border); border-radius: 8px; font-size: 13px; color: var(--text); cursor: pointer; text-align: left; font-family: inherit; transition: all 0.15s; }
+.cat-btn:hover { border-color: var(--border-hover); background: var(--surface-2); }
+.cat-btn i { margin-right: 8px; font-size: 16px; color: var(--text-2); }
+.cat-tag { font-size: 10px; padding: 2px 8px; background: var(--surface-2); color: var(--text-2); border-radius: 4px; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 500; display: inline-block; min-width: 70px; text-align: center; flex-shrink: 0; }
+.result { display: flex; align-items: center; gap: 12px; padding: 12px 14px; background: var(--surface); border: 0.5px solid var(--border); border-radius: 8px; cursor: pointer; transition: all 0.1s; margin-bottom: 6px; }
+.result:hover, .result.active { background: var(--info-bg); border-color: var(--info-border); }
+.result:hover .res-title, .result.active .res-title { color: var(--info-text); }
+.result:hover .res-ans, .result.active .res-ans { color: var(--info-text); }
+.res-title { font-size: 14px; font-weight: 500; color: var(--text); }
+.res-ans { font-size: 12px; color: var(--text-2); margin-top: 2px; }
+.res-enter { font-size: 11px; color: var(--info-text); font-family: ui-monospace, "SF Mono", Menlo, monospace; }
+.chip { font-size: 12px; padding: 5px 12px; background: var(--surface); color: var(--text-2); border: 0.5px solid var(--border); border-radius: 12px; cursor: pointer; font-family: inherit; margin-right: 6px; margin-bottom: 6px; display: inline-block; }
+.chip:hover { border-color: var(--border-hover); }
+.empty { text-align: center; padding: 32px 16px; background: var(--surface); border-radius: 8px; border: 0.5px dashed var(--border); }
+.empty i { font-size: 32px; color: var(--text-3); display: block; margin-bottom: 8px; }
+.empty-main { font-size: 14px; color: var(--text-2); }
+.empty-sub { font-size: 12px; color: var(--text-3); margin-top: 4px; }
+.fiche { background: var(--surface); border: 0.5px solid var(--border); border-radius: 12px; padding: 24px; }
+.breadcrumb { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.breadcrumb-sep { font-size: 12px; color: var(--text-3); }
+.breadcrumb-title { font-size: 12px; color: var(--text-2); }
+h2.fiche-title { font-size: 22px; font-weight: 500; margin: 0 0 20px 0; color: var(--text); line-height: 1.3; }
+.answer-box { background: var(--accent-bg); border-left: 3px solid var(--accent); border-radius: 0 10px 10px 0; padding: 16px 20px; margin-bottom: 20px; }
+.answer-label { font-size: 11px; color: var(--accent-label); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 6px; font-weight: 500; }
+.answer-text { font-size: 20px; font-weight: 500; color: var(--accent-text); line-height: 1.3; }
+.details-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px; margin-bottom: 20px; }
+.detail { background: var(--surface-2); border-radius: 6px; padding: 10px 12px; }
+.detail-label { font-size: 11px; color: var(--text-3); margin-bottom: 3px; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 500; }
+.detail-val { font-size: 13px; color: var(--text); font-weight: 500; line-height: 1.4; }
+.script-box { background: var(--surface-2); border-radius: 8px; padding: 12px 14px; position: relative; }
+.script-text { font-size: 14px; font-style: italic; color: var(--text); line-height: 1.6; padding-right: 80px; white-space: pre-wrap; }
+.copy-btn { position: absolute; top: 10px; right: 10px; display: flex; align-items: center; gap: 4px; padding: 4px 10px; font-size: 11px; background: var(--surface); border: 0.5px solid var(--border); border-radius: 5px; cursor: pointer; font-family: inherit; color: var(--text-2); }
+.copy-btn:hover { border-color: var(--border-hover); }
+.fiche-footer { display: flex; align-items: center; justify-content: space-between; padding-top: 14px; border-top: 0.5px solid var(--border); margin-top: 14px; }
+.back-btn { display: flex; align-items: center; gap: 6px; padding: 6px 12px; font-size: 13px; background: var(--surface); border: 0.5px solid var(--border); border-radius: 6px; cursor: pointer; color: var(--text-2); font-family: inherit; }
+.back-btn:hover { border-color: var(--border-hover); }
+.source { font-size: 11px; color: var(--text-3); font-family: ui-monospace, "SF Mono", Menlo, monospace; }
+.help { display: flex; gap: 16px; justify-content: center; padding: 16px 0 8px; font-size: 11px; color: var(--text-3); border-top: 0.5px solid var(--border); margin-top: 16px; flex-wrap: wrap; }
+.kbd { background: var(--surface-2); padding: 2px 6px; border-radius: 3px; font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 10px; margin-right: 4px; color: var(--text-2); }
+.hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <div class="header">
+    <div style="display: flex; align-items: center; gap: 10px;">
+      <div class="logo"><i class="ti ti-radar-2"></i></div>
+      <div>
+        <div class="header-title">Cockpit Ops Convoicar</div>
+        <div class="header-sub">haessler · v1.1 · 29 fiches</div>
+      </div>
+    </div>
+    <div class="badge"><span class="dot"></span><span>v1.1</span></div>
+  </div>
+
+  <div class="search-wrap">
+    <i class="ti ti-search search-icon"></i>
+    <input type="text" id="search" placeholder="Tape ta question — ex: carburant livraison, sinistre, no show, Havre…" autocomplete="off" autofocus>
+    <span class="kbd-hint" id="kbd-hint">/</span>
+  </div>
+
+  <div id="results"></div>
+
+  <div id="cats">
+    <div class="section-label">Catégories</div>
+    <div class="cat-grid">
+      <button class="cat-btn" data-cat="carburant"><i class="ti ti-gas-station"></i>Carburant</button>
+      <button class="cat-btn" data-cat="annulation"><i class="ti ti-calendar-x"></i>Annulation</button>
+      <button class="cat-btn" data-cat="sinistre"><i class="ti ti-car-crash"></i>Sinistre</button>
+      <button class="cat-btn" data-cat="no show"><i class="ti ti-user-x"></i>No show</button>
+      <button class="cat-btn" data-cat="retard"><i class="ti ti-clock-exclamation"></i>Retard</button>
+      <button class="cat-btn" data-cat="parcs"><i class="ti ti-building-warehouse"></i>Parcs</button>
+      <button class="cat-btn" data-cat="loueurs"><i class="ti ti-building-bank"></i>Loueurs</button>
+      <button class="cat-btn" data-cat="contacts"><i class="ti ti-users"></i>Contacts</button>
+      <button class="cat-btn" data-cat="règles"><i class="ti ti-book"></i>Règles</button>
+    </div>
+    <div id="recent"></div>
+  </div>
+
+  <div id="fiche" class="hidden"></div>
+
+  <div class="help">
+    <span><span class="kbd">/</span> focus</span>
+    <span><span class="kbd">↑↓</span> naviguer</span>
+    <span><span class="kbd">↵</span> ouvrir</span>
+    <span><span class="kbd">esc</span> retour</span>
+  </div>
+
+</div>
+
+<script>
+const FICHES = [
+  { id: "carb-livraison", cat: "Carburant", title: "Niveau carburant à la livraison (parc → client)", keywords: ["carburant", "livraison", "client final", "autonomie", "200km", "200 km", "remise", "automobiliste"], answer: "Même niveau qu'à la PEC parc — si 200 km à la PEC, 200 km à la remise client", details: [{label: "Règle", value: "Niveau PEC parc = niveau remise client"},{label: "Exemple", value: "PEC à 200 km → remise à 200 km"},{label: "Preuve", value: "Photos jauge/compteur PEC + remise (EDL standard)"},{label: "Cas concerné", value: "Livraison VN/VO uniquement"}], script: "Le niveau de carburant que tu as à la prise en charge au parc, c'est le niveau que tu dois livrer au client. Si tu pars à 200 km d'autonomie, tu arrives chez le client à 200 km d'autonomie.", source: "Règle interne — briefing Haessler 28/05/2026" },
+  { id: "carb-restitution", cat: "Carburant", title: "Niveau carburant à la restitution (client → parc/loueur)", keywords: ["carburant", "restitution", "reserve", "réserve", "fin mission", "rendre", "retour parc"], answer: "Pas de règle précise — restitution en réserve autorisée", details: [{label: "Règle", value: "Pas d'obligation de niveau"},{label: "Réserve OK", value: "Restitution en réserve autorisée"},{label: "Cas concerné", value: "Restitution VN/VO (retour parc ou loueur)"},{label: "Vigilance", value: "Ne pas confondre avec livraison"}], script: "Pour une restitution, il n'y a pas de niveau de carburant à respecter. Tu peux rendre le véhicule en réserve, pas besoin de refaire un plein.", source: "Règle interne — briefing Haessler 28/05/2026" },
+  { id: "carb-pec", cat: "Carburant", title: "Voyant carburant allumé à la PEC", keywords: ["carburant", "voyant", "essence", "pec", "forfait 15", "rouge"], answer: "Forfait 15 € facturé au client", details: [{label: "Justificatif", value: "Photo du voyant allumé"},{label: "Où noter", value: "Dossier mission plateforme"},{label: "Éligibilité jockey", value: "Oui — forfait dédié"}], script: "Tu es éligible au forfait carburant de 15 €. Prends une photo du voyant allumé avant de démarrer, puis dépose-la sur la plateforme.", source: "Manuel §6 étape 5 · Doc 3 §13" },
+  { id: "carb-except", cat: "Carburant", title: "Frais carburant exceptionnel (avance jockey)", keywords: ["carburant", "frais", "exceptionnel", "avance", "plein", "panne sèche", "ticket"], answer: "Plafond ~20 € · justificatif obligatoire", details: [{label: "Cas", value: "Parc sans plein / panne sèche longue distance"},{label: "Justificatif", value: "Ticket caisse + photo"},{label: "Remontée", value: "Plateforme → frais exceptionnel"},{label: "Refacturation", value: "Sonia (compta) — sortie séparée"}], script: "Garde le ticket de caisse et fais une photo. Remonte ça en frais exceptionnel sur la plateforme, on traite la refacturation avec la compta.", source: "Doc 3 §13" },
+  { id: "carb-base", cat: "Carburant", title: "Politique carburant — règle de base", keywords: ["carburant", "remboursement", "essence", "politique"], answer: "Inclus dans l'enveloppe jockey — pas de remboursement", details: [{label: "Principe", value: "Carburant inclus dans le tarif jockey"},{label: "Exception 1", value: "Forfait 15 € (voyant à la PEC)"},{label: "Exception 2", value: "Frais exceptionnel (~20 € + justif)"}], script: "Aucun frais carburant déclaré n'est remboursé, c'est inclus dans ton enveloppe. Sauf si le voyant est allumé à la PEC, là tu as droit au forfait 15 €.", source: "Doc 4 §6.8 étape 5" },
+  { id: "annul-J", cat: "Annulation", title: "Annulation jour J (jour même)", keywords: ["annulation", "annule", "jour j", "jour meme", "client", "facturation"], answer: "100 % facturé au client", details: [{label: "Action immédiate", value: "Validation chargé d'ops obligatoire"},{label: "Si jockey parti", value: "Bon de passage à vide possible"},{label: "Pénalité jockey", value: "60 € si sans justif · 0 € si justif"}], script: "L'annulation jour J entraîne 100 % de facturation au client. Je remonte au chargé d'ops pour validation immédiate.", source: "Manuel §9.2 · Doc 3 §11" },
+  { id: "annul-J1", cat: "Annulation", title: "Annulation J-1 (veille)", keywords: ["annulation", "veille", "j-1", "jour-1"], answer: "50 % facturé au client", details: [{label: "Action", value: "Chercher remplaçant immédiatement"},{label: "Pénalité jockey", value: "45 € si sans justif · 0 € si justif"},{label: "Criticité", value: "Surveillance — préparer remplaçant"}], script: "L'annulation veille = 50 % facturé client. Je relance immédiatement la recherche de remplaçant.", source: "Manuel §9.2" },
+  { id: "annul-48", cat: "Annulation", title: "Annulation +48h avant", keywords: ["annulation", "48h", "anticipée"], answer: "Aucune facturation client · 0 € pénalité jockey", details: [{label: "Action", value: "Noter dans la plateforme"},{label: "Criticité", value: "Standard"}], script: "Annulation anticipée standard. Je note ça dans la plateforme.", source: "Manuel §10" },
+  { id: "fr-standard", cat: "Sinistre", title: "Franchise sinistre standard", keywords: ["franchise", "sinistre", "rayure", "choc", "carrosserie", "750", "dommage"], answer: "750 € HT — déduits facture mensuelle jockey", details: [{label: "Cas couverts", value: "Rayure, choc, dommage carrosserie"},{label: "Application", value: "Déduction facture mensuelle"},{label: "Pilote dossier", value: "Olivier Simic"}], script: "La franchise sinistre standard est de 750 € HT, déduits de ta facture mensuelle. Je transmets le dossier à Olivier pour pilotage.", source: "Doc 3 §14" },
+  { id: "fr-bris", cat: "Sinistre", title: "Franchise bris de glace", keywords: ["franchise", "bris", "glace", "pare-brise", "vitre", "350"], answer: "350 € HT — déduits facture mensuelle jockey", details: [{label: "Cas couverts", value: "Pare-brise, vitre latérale, vitre arrière"},{label: "Application", value: "Déduction facture mensuelle"},{label: "Pilote dossier", value: "Olivier Simic"}], script: "La franchise bris de glace est de 350 € HT, déduits de ta facture mensuelle.", source: "Doc 3 §14" },
+  { id: "sin-procedure", cat: "Sinistre", title: "Procédure sinistre — chaîne", keywords: ["sinistre", "procedure", "procédure", "accident", "constat", "déclaration"], answer: "Déclaration immédiate → Olivier pilote → chiffrage → refacturation", details: [{label: "1", value: "Photos + récit + constat amiable si tiers"},{label: "2", value: "Olivier prend la main (devis, expert)"},{label: "3", value: "Chiffrage vis-à-vis loueur"},{label: "4", value: "Sonia refacture, pénalité jockey"},{label: "5", value: "Comité Jockey si récidive"}], script: "Sécurité d'abord. Photos et constat amiable si tiers. Tu ne bouges pas le véhicule sans mon feu vert. Numéro urgence Convoicar : 01 76 43 12 40.", source: "Doc 3 §14" },
+  { id: "noshow", cat: "No show", title: "No show client ou véhicule absent", keywords: ["no show", "noshow", "absent", "passage à vide", "passage vide", "vide"], answer: "Établir bon de passage à vide → facturation client possible", details: [{label: "Cas", value: "Véhicule absent / client absent / parc fermé"},{label: "Document", value: "Bon de passage à vide"},{label: "Validation", value: "Concession ET parc doivent valider"},{label: "Workflow", value: "Récupérer → scanner → déposer avant départ"}], script: "Tu ne quittes pas le site sans le bon de passage à vide. Sans ce document, on ne peut pas facturer la mission au client. Récupère-le, scanne-le et dépose-le sur la plateforme avant de repartir.", source: "Doc 3 §13" },
+  { id: "retard-jockey", cat: "Retard", title: "Jockey en retard à la PEC", keywords: ["retard", "jockey", "tard", "pec", "rouge", "+15"], answer: "Statut Rouge dès +15 min — appel direct chauffeur", details: [{label: "Seuil", value: "+15 min sur ETA prévu"},{label: "Réflexe", value: "Appel direct chauffeur (pas SMS)"},{label: "Action", value: "Prévenir concession AVANT qu'elle appelle"},{label: "Si retard >30 min", value: "Évaluer plan B / remplaçant"}], script: "[Au jockey] Tu es à combien de minutes ? Qu'est-ce qui te bloque ? [À la concession] Notre chauffeur a un aléa, ETA révisé à [HH:MM]. Je vous rappelle dès qu'il est sur site.", source: "Coaching Tersea point 3" },
+  { id: "havre", cat: "Parcs", title: "Le Havre — parc CAT (navettes)", keywords: ["havre", "cat", "navette", "port", "police", "matrice"], answer: "Navettes 8h / 9h30 / 11h / 13h30 — rater = report J+1", details: [{label: "Particularité", value: "Zone portuaire sécurisée"},{label: "Préalable J-1", value: "Matrice à envoyer à la police"},{label: "Navettes", value: "8h · 9h30 · 11h · 13h30 (1 seule l'après-midi)"},{label: "Risque", value: "Rater navette = refus 90 % → report J+1"},{label: "Équipement", value: "Permis + CNI + gilet jaune + chaussures sécu"}], script: "Tu dois impérativement attraper la navette de [HH:MM]. Sans elle tu ne rentres pas dans le parc et la mission est reportée à demain. Vérifie ton équipement : permis, CNI, gilet jaune, chaussures de sécurité.", source: "Doc 5" },
+  { id: "cermay", cat: "Parcs", title: "Cermay / Stellantis Hub Sainte-Geneviève", keywords: ["cermay", "stellantis", "sainte-geneviève", "sainte genevieve", "vtc", "rer"], answer: "Surfacturation +30 € · accès RER + VTC", details: [{label: "Accès", value: "RER/TER + VTC 17-30 €"},{label: "Surfacturation client", value: "+30 €"},{label: "VTC jockey", value: "Frais exceptionnel + justif"}], script: "Le parc Stellantis est en zone difficile d'accès. Prends le RER + VTC, garde le ticket. On te rembourse en frais exceptionnel.", source: "Doc 3 §8" },
+  { id: "sermaise", cat: "Parcs", title: "Sermaise (ALOA Losange Auto)", keywords: ["sermaise", "aloa", "losange", "étampes", "etampes"], answer: "Surfacturation +30 € · RER Étampes + Uber/Taxi", details: [{label: "Accès", value: "RER Étampes + Uber/Taxi 17-23 €"},{label: "Surfacturation client", value: "+30 €"}], script: "Pour Sermaise, RER Étampes puis Uber. Garde tous les justificatifs.", source: "Doc 3 §8" },
+  { id: "arval", cat: "Loueurs", title: "Arval — procédure PV", keywords: ["arval", "app modèle", "app modele", "modele", "loueur"], answer: "App Modèle (smartphone) — PV digital", details: [{label: "Part de marché", value: "40 % du volume Convoicar"},{label: "Outil", value: "App Modèle (à télécharger J-1)"},{label: "Signature", value: "Sur smartphone, en présence client final"}], script: "Pour Arval, télécharge l'app Modèle ce soir. Demain le PV se fait directement sur ton téléphone, signature du client en sa présence.", source: "Doc 4 étape 3" },
+  { id: "ayvens", cat: "Loueurs", title: "Ayvens (ex-ALD) — procédure PV", keywords: ["ayvens", "ald", "welcome.auto", "welcome auto", "loueur"], answer: "welcome.auto (web) — PV digital", details: [{label: "Part de marché", value: "30 % du volume Convoicar"},{label: "Outil", value: "welcome.auto (Google → 1er lien)"},{label: "Signature", value: "Sur téléphone, en présence client final"}], script: "Pour Ayvens, va sur Google, tape « welcome auto », clique sur le 1er lien et lance la procédure. La signature client se fait sur le téléphone.", source: "Doc 4 étape 3" },
+  { id: "aplon", cat: "Loueurs", title: "Aplon — procédure PV", keywords: ["aplon", "pv papier", "papier", "loueur"], answer: "PV papier — imprimer J-1", details: [{label: "Outil", value: "PV papier (à imprimer J-1)"},{label: "Pochette", value: "Carte grise + PV signé"}], script: "Pour Aplon, imprime le PV de livraison ce soir, ne l'oublie pas. Prépare la pochette avec la carte grise et le PV.", source: "Doc 4 étape 3" },
+  { id: "contact-olivier", cat: "Contacts", title: "Olivier Simic — Superviseur Ops FO", keywords: ["olivier", "simic", "superviseur", "incident", "sinistre"], answer: "Responsable incidents · escalade sinistres", details: [{label: "Rôle", value: "Superviseur Front Office"},{label: "À contacter pour", value: "Sinistre, incident grave, plan B"},{label: "Canal", value: "Slack @olivier · tag urgent"}], script: "", source: "Équipe Ops" },
+  { id: "contact-sonia", cat: "Contacts", title: "Sonia De Milato — Comptabilité", keywords: ["sonia", "milato", "compta", "facturation", "frais exceptionnel"], answer: "Refacturation · frais exceptionnels · pénalités jockey", details: [{label: "Rôle", value: "Comptabilité"},{label: "À contacter pour", value: "Frais exceptionnels, refacturation, pénalités"},{label: "Canal", value: "Slack @sonia"}], script: "", source: "Équipe Compta" },
+  { id: "contact-ines", cat: "Contacts", title: "Inès Aourane — Back Office conformité", keywords: ["ines", "inès", "aourane", "back office", "bo", "pv", "carte grise"], answer: "Contrôle PV · cartes grises · conformité documentaire", details: [{label: "Rôle", value: "Back Office conformité"},{label: "À contacter pour", value: "PV manquant, carte grise, doc mission"},{label: "Canal", value: "Slack @ines"}], script: "", source: "Équipe BO" },
+  { id: "contact-billel", cat: "Contacts", title: "Billel Boucherine — Back Office parcs", keywords: ["billel", "boucherine", "back office", "bo", "rdv", "parc", "restitution"], answer: "RDV parcs · restitutions · planification", details: [{label: "Rôle", value: "Back Office RDV parcs et restitutions"},{label: "À contacter pour", value: "Prise RDV parc, restitution complexe"},{label: "Canal", value: "Slack @billel"}], script: "", source: "Équipe BO" },
+  { id: "contact-urgence", cat: "Contacts", title: "Numéro d'urgence Convoicar", keywords: ["urgence", "numéro", "numero", "01 76", "appel urgent", "accident"], answer: "01 76 43 12 40", details: [{label: "Usage", value: "Service opérationnel — urgence terrain"},{label: "À donner au jockey", value: "En cas d'accident ou blocage majeur"}], script: "Le numéro d'urgence Convoicar c'est le 01 76 43 12 40. Tu l'appelles uniquement si tu as un blocage majeur ou un accident.", source: "Doc 4 étape 4" },
+  { id: "regle-7j", cat: "Règles", title: "Règle des 7 jours", keywords: ["7 jours", "7j", "creation", "création", "semaine", "anticipation"], answer: "Missions créées minimum 1 semaine à l'avance", details: [{label: "Logique", value: "Mission J = risque staffing élevé"},{label: "Si non respecté", value: "Remonter pour validation urgence"}], script: "", source: "Manuel §9" },
+  { id: "tarif-jockey", cat: "Règles", title: "Tarif client — confidentialité", keywords: ["tarif", "prix client", "jockey demande prix", "marge", "confidentiel"], answer: "NE JAMAIS communiquer le tarif client au jockey", details: [{label: "Raison", value: "Confidentiel par construction B2B2C"},{label: "Réponse type", value: "Le tarif client n'est pas communicable"}], script: "Le tarif client n'est pas une donnée que je peux te communiquer, c'est confidentiel. Ton enveloppe à toi est de [montant jockey].", source: "Doc 3 §11" },
+  { id: "algo-30", cat: "Règles", title: "Algorithme ±30 min (matching jockey)", keywords: ["algo", "30 min", "matching", "pourquoi pas eu", "mission"], answer: "Battement de 30 min autour de l'heure de fin saisie", details: [{label: "Exemple", value: "RDV 9h15 → algo affiche 9h15-9h45"},{label: "Question type jockey", value: "« Pourquoi je n'ai pas eu cette mission ? »"},{label: "Réponse", value: "Hors du battement de 30 min"}], script: "L'algorithme fonctionne avec un battement de 30 minutes autour de l'heure de fin. Si ta disponibilité était au-delà, tu n'es pas matché. C'est mécanique, pas un choix humain.", source: "Doc 4 §6.7" },
+  { id: "restitution-tardive", cat: "Règles", title: "Restitution tardive (LR longue distance)", keywords: ["restitution", "tardive", "500km", "lendemain", "lr"], answer: "Tolérance 24-48h après livraison · parking sécurisé requis", details: [{label: "Seuil", value: "Au-delà de 500 km"},{label: "Tolérance", value: "24-48 h après livraison"},{label: "Condition", value: "Parking sécurisé pour la nuit"},{label: "Vigilance", value: "Vérifier restitution effective en J+1"}], script: "", source: "Doc 3 §13" },
+];
+
+const input = document.getElementById('search');
+const resultsEl = document.getElementById('results');
+const catsEl = document.getElementById('cats');
+const ficheEl = document.getElementById('fiche');
+const recentEl = document.getElementById('recent');
+const kbdHint = document.getElementById('kbd-hint');
+let activeIdx = 0;
+let currentResults = [];
+let recent = [];
+try { const r = localStorage.getItem('cockpit_recent'); if (r) recent = JSON.parse(r); } catch(e) {}
+
+function esc(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+function search(q) {
+  if (!q.trim()) return [];
+  const tokens = q.toLowerCase().trim().split(/\s+/);
+  return FICHES.filter(f => {
+    const hay = [f.title.toLowerCase(), f.cat.toLowerCase(), f.answer.toLowerCase(), ...f.keywords].join(' ');
+    return tokens.every(t => hay.includes(t));
+  }).slice(0, 8);
+}
+
+function render() {
+  const q = input.value;
+  if (!q.trim()) {
+    resultsEl.innerHTML = '';
+    catsEl.classList.remove('hidden');
+    kbdHint.textContent = '/';
+    renderRecent();
+    return;
+  }
+  catsEl.classList.add('hidden');
+  currentResults = search(q);
+  kbdHint.textContent = currentResults.length + ' résultats';
+  if (currentResults.length === 0) {
+    resultsEl.innerHTML = '<div class="empty"><i class="ti ti-mood-empty"></i><div class="empty-main">Pas de fiche pour « ' + esc(q) + ' »</div><div class="empty-sub">Essaie un autre mot-clé</div></div>';
+    return;
+  }
+  resultsEl.innerHTML = currentResults.map((f, i) =>
+    '<div class="result ' + (i === activeIdx ? 'active' : '') + '" data-id="' + f.id + '">' +
+    '<span class="cat-tag">' + esc(f.cat) + '</span>' +
+    '<div style="flex: 1; min-width: 0;">' +
+    '<div class="res-title">' + esc(f.title) + '</div>' +
+    '<div class="res-ans">' + esc(f.answer) + '</div>' +
+    '</div>' +
+    (i === activeIdx ? '<span class="res-enter">↵</span>' : '') +
+    '</div>'
+  ).join('');
+  resultsEl.querySelectorAll('.result').forEach(el => {
+    el.addEventListener('click', () => openFiche(el.dataset.id));
+  });
+}
+
+function renderRecent() {
+  if (recent.length === 0) { recentEl.innerHTML = ''; return; }
+  const fiches = recent.map(id => FICHES.find(f => f.id === id)).filter(Boolean);
+  if (fiches.length === 0) { recentEl.innerHTML = ''; return; }
+  recentEl.innerHTML = '<div class="section-label">Dernières consultations</div>' +
+    fiches.map(f => '<button class="chip" data-id="' + f.id + '">' + esc(f.title) + '</button>').join('');
+  recentEl.querySelectorAll('.chip').forEach(el => {
+    el.addEventListener('click', () => openFiche(el.dataset.id));
+  });
+}
+
+function openFiche(id) {
+  const f = FICHES.find(x => x.id === id);
+  if (!f) return;
+  recent = [id, ...recent.filter(r => r !== id)].slice(0, 5);
+  try { localStorage.setItem('cockpit_recent', JSON.stringify(recent)); } catch(e) {}
+  resultsEl.classList.add('hidden');
+  catsEl.classList.add('hidden');
+  ficheEl.classList.remove('hidden');
+  const detailsHtml = (f.details || []).map(d =>
+    '<div class="detail"><div class="detail-label">' + esc(d.label) + '</div><div class="detail-val">' + esc(d.value) + '</div></div>'
+  ).join('');
+  const scriptHtml = f.script ? (
+    '<div style="margin-bottom: 14px;">' +
+    '<div class="section-label">À dire au jockey</div>' +
+    '<div class="script-box">' +
+    '<div class="script-text">« ' + esc(f.script) + ' »</div>' +
+    '<button class="copy-btn" id="copy-btn"><i class="ti ti-copy"></i> Copier</button>' +
+    '</div></div>'
+  ) : '';
+  ficheEl.innerHTML =
+    '<div class="fiche">' +
+    '<div class="breadcrumb">' +
+    '<span class="cat-tag">' + esc(f.cat) + '</span>' +
+    '<i class="ti ti-chevron-right breadcrumb-sep"></i>' +
+    '<span class="breadcrumb-title">' + esc(f.title) + '</span>' +
+    '</div>' +
+    '<h2 class="fiche-title">' + esc(f.title) + '</h2>' +
+    '<div class="answer-box">' +
+    '<div class="answer-label">Réponse</div>' +
+    '<div class="answer-text">' + esc(f.answer) + '</div>' +
+    '</div>' +
+    (detailsHtml ? '<div class="details-grid">' + detailsHtml + '</div>' : '') +
+    scriptHtml +
+    '<div class="fiche-footer">' +
+    '<button class="back-btn" id="back-btn"><i class="ti ti-arrow-left"></i> Retour</button>' +
+    '<div class="source"><i class="ti ti-bookmark" style="font-size: 11px; margin-right: 4px;"></i>' + esc(f.source) + '</div>' +
+    '</div>' +
+    '</div>';
+  document.getElementById('back-btn').addEventListener('click', closeFiche);
+  const copyBtn = document.getElementById('copy-btn');
+  if (copyBtn) {
+    copyBtn.addEventListener('click', () => {
+      navigator.clipboard?.writeText(f.script);
+      copyBtn.innerHTML = '<i class="ti ti-check"></i> Copié';
+      setTimeout(() => { copyBtn.innerHTML = '<i class="ti ti-copy"></i> Copier'; }, 1500);
+    });
+  }
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function closeFiche() {
+  ficheEl.classList.add('hidden');
+  resultsEl.classList.remove('hidden');
+  if (!input.value.trim()) catsEl.classList.remove('hidden');
+  setTimeout(() => input.focus(), 50);
+}
+
+input.addEventListener('input', () => { activeIdx = 0; render(); });
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === '/' && document.activeElement !== input) {
+    e.preventDefault(); input.focus(); input.select();
+  }
+  if (e.key === 'Escape') {
+    if (!ficheEl.classList.contains('hidden')) closeFiche();
+    else { input.value = ''; render(); input.focus(); }
+  }
+  if (!ficheEl.classList.contains('hidden')) return;
+  if (currentResults.length === 0) return;
+  if (e.key === 'ArrowDown') { e.preventDefault(); activeIdx = Math.min(activeIdx + 1, currentResults.length - 1); render(); }
+  if (e.key === 'ArrowUp') { e.preventDefault(); activeIdx = Math.max(activeIdx - 1, 0); render(); }
+  if (e.key === 'Enter' && currentResults[activeIdx]) { openFiche(currentResults[activeIdx].id); }
+});
+
+document.querySelectorAll('.cat-btn').forEach(b => {
+  b.addEventListener('click', () => { input.value = b.dataset.cat; activeIdx = 0; render(); input.focus(); });
+});
+
+renderRecent();
+input.focus();
+</script>
+
+</body>
+</html>
